@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadHunter — Plataforma de Leads</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #070d1a;
+    --bg2: #0c1527;
+    --bg3: #111e35;
+    --border: rgba(99,150,255,0.12);
+    --border2: rgba(99,150,255,0.22);
+    --text: #e8edf8;
+    --muted: #6b7fa3;
+    --accent: #3d7eff;
+    --accent2: #00d4ff;
+    --accent3: #7c3aed;
+    --green: #10d98a;
+    --red: #ff4d6a;
+    --amber: #f59e0b;
+    --card: rgba(255,255,255,0.035);
+    --card-hover: rgba(255,255,255,0.06);
+    --sidebar-w: 230px;
+    --radius: 10px;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    font-size: 14px;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    padding: 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .sidebar-logo {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-mark {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo-text {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 17px;
+    background: linear-gradient(90deg, #fff, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .logo-badge {
+    font-size: 9px;
+    background: rgba(61,126,255,0.2);
+    color: var(--accent2);
+    border: 1px solid rgba(0,212,255,0.3);
+    padding: 1px 6px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+    display: block;
+  }
+
+  .sidebar-nav {
+    padding: 12px 10px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .nav-section {
+    margin-bottom: 20px;
+  }
+  .nav-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    padding: 0 8px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.15s;
+    font-size: 13.5px;
+    font-weight: 500;
+    margin-bottom: 1px;
+    position: relative;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--card-hover); color: var(--text); }
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(61,126,255,0.18), rgba(61,126,255,0.05));
+    color: #fff;
+    border-left: 2px solid var(--accent);
+    padding-left: 8px;
+  }
+  .nav-item .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  .sidebar-footer {
+    padding: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .user-card {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .user-card:hover { background: var(--card-hover); }
+  .avatar {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; color: #fff;
+    flex-shrink: 0;
+  }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-plan {
+    font-size: 10px; color: var(--muted);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .plan-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .topbar {
+    height: 56px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .topbar-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 16px;
+    flex: 1;
+  }
+  .topbar-credits {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.25);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--amber);
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    font-family: var(--font-body);
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #2d6ef0; transform: translateY(-1px); }
+  .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border2); }
+  .btn-ghost:hover { background: var(--card-hover); }
+  .btn-sm { padding: 5px 11px; font-size: 12px; }
+  .btn-danger { background: rgba(255,77,106,0.15); color: var(--red); border: 1px solid rgba(255,77,106,0.25); }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(99,150,255,0.2) transparent;
+  }
+
+  /* ── PAGES ── */
+  .page { display: none; animation: fadeIn 0.25s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: all 0.2s;
+  }
+  .card:hover { border-color: var(--border2); }
+  .card-body { padding: 18px; }
+  .card-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; }
+
+  /* ── STAT CARDS ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: all 0.2s;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    border-radius: 2px 0 0 2px;
+  }
+  .stat-card.blue::before { background: var(--accent); }
+  .stat-card.cyan::before { background: var(--accent2); }
+  .stat-card.purple::before { background: var(--accent3); }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.amber::before { background: var(--amber); }
+  .stat-card:hover { transform: translateY(-2px); border-color: var(--border2); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .stat-value { font-family: var(--font-display); font-size: 26px; font-weight: 800; color: #fff; }
+  .stat-sub { font-size: 11px; color: var(--green); margin-top: 4px; display: flex; align-items: center; gap: 3px; }
+  .stat-icon { position: absolute; right: 14px; top: 14px; font-size: 22px; opacity: 0.15; }
+
+  /* CHARTS ROW */
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+  /* RECENT TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr { border-bottom: 1px solid rgba(99,150,255,0.06); transition: background 0.1s; }
+  tbody tr:hover { background: rgba(255,255,255,0.025); }
+  tbody td { padding: 10px 14px; font-size: 13px; }
+  .td-company { font-weight: 600; }
+  .td-cnpj { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-green { background: rgba(16,217,138,0.12); color: var(--green); border: 1px solid rgba(16,217,138,0.2); }
+  .badge-red { background: rgba(255,77,106,0.12); color: var(--red); border: 1px solid rgba(255,77,106,0.2); }
+  .badge-blue { background: rgba(61,126,255,0.12); color: var(--accent2); border: 1px solid rgba(61,126,255,0.2); }
+  .badge-amber { background: rgba(245,158,11,0.12); color: var(--amber); border: 1px solid rgba(245,158,11,0.2); }
+  .badge-purple { background: rgba(124,58,237,0.12); color: #a78bfa; border: 1px solid rgba(124,58,237,0.2); }
+
+  /* ── SEARCH PAGE ── */
+  .search-bar {
+    display: flex; gap: 10px; margin-bottom: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  input[type="text"], input[type="number"], input[type="date"], select {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: var(--font-body);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(61,126,255,0.15); }
+  .search-input { flex: 1; }
+  select option { background: #1a2540; }
+
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    padding: 14px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 8px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+  }
+  .filter-group label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .filter-group input, .filter-group select { width: 100%; }
+
+  .results-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .results-count { font-size: 13px; color: var(--muted); }
+  .results-count strong { color: var(--text); }
+
+  .lead-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    gap: 12px;
+    align-items: start;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .lead-card:hover { border-color: var(--border2); background: var(--card-hover); }
+  .lead-card.selected { border-color: var(--accent); background: rgba(61,126,255,0.07); }
+  .lead-card input[type="checkbox"] { margin-top: 2px; accent-color: var(--accent); width: 14px; height: 14px; }
+  .lead-name { font-weight: 700; font-size: 13.5px; margin-bottom: 2px; }
+  .lead-cnpj { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .lead-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .lead-meta span { display: flex; align-items: center; gap: 4px; }
+  .lead-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  .pagination { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; }
+  .page-btn {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .page-btn:hover { border-color: var(--border2); color: var(--text); }
+  .page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* ── CNPJ PAGE ── */
+  .cnpj-result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .info-row {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { color: var(--muted); font-size: 11px; min-width: 130px; flex-shrink: 0; }
+  .info-val { font-weight: 500; }
+  .cnpj-header {
+    background: linear-gradient(135deg, rgba(61,126,255,0.1), rgba(0,212,255,0.05));
+    border: 1px solid rgba(61,126,255,0.2);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 16px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .cnpj-main-name { font-family: var(--font-display); font-size: 20px; font-weight: 800; }
+  .cnpj-fantasy { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .cnpj-num { font-family: var(--font-mono); font-size: 14px; color: var(--accent2); margin-top: 4px; }
+
+  /* ── LEADS PAGE ── */
+  .leads-toolbar {
+    display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .leads-toolbar input { flex: 1; min-width: 200px; }
+
+  /* ── EXPORTS PAGE ── */
+  .export-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .export-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .export-card:hover { border-color: var(--accent); transform: translateY(-2px); background: var(--card-hover); }
+  .export-card.active { border-color: var(--accent); background: rgba(61,126,255,0.08); }
+  .export-icon { font-size: 32px; margin-bottom: 10px; }
+  .export-title { font-family: var(--font-display); font-weight: 700; margin-bottom: 4px; }
+  .export-desc { font-size: 12px; color: var(--muted); }
+
+  /* ADMIN */
+  .admin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(99,150,255,0.2); border-radius: 2px; }
+
+  /* TOGGLE */
+  .toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .toggle-track {
+    width: 36px; height: 20px;
+    background: var(--border2);
+    border-radius: 10px;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .toggle-track.on { background: var(--accent); }
+  .toggle-thumb {
+    width: 14px; height: 14px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px; left: 3px;
+    transition: transform 0.2s;
+  }
+  .toggle-track.on .toggle-thumb { transform: translateX(16px); }
+
+  /* NOTIFICATION */
+  .notification {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: #16a34a;
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    z-index: 1000;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .notification.show { transform: translateY(0); opacity: 1; }
+
+  /* MODAL OVERLAY */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    padding: 28px;
+    width: 440px;
+    max-width: 90vw;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+
+  .progress-bar {
+    width: 100%; height: 6px;
+    background: var(--border2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.3s;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .section-sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+
+  .icon { display: inline-block; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">🎯</div>
+      <div>
+        <div class="logo-text">LeadHunter</div>
+        <span class="logo-badge">Pro</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)">
+        <span class="nav-icon">📊</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('search',this)">
+        <span class="nav-icon">🔍</span> Extrair Leads
+      </div>
+      <div class="nav-item" onclick="showPage('cnpj',this)">
+        <span class="nav-icon">🏢</span> Consultar CNPJ
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Gerenciamento</div>
+      <div class="nav-item" onclick="showPage('leads',this)">
+        <span class="nav-icon">👥</span> Meus Leads
+        <span class="nav-badge">1.2k</span>
+      </div>
+      <div class="nav-item" onclick="showPage('exports',this)">
+        <span class="nav-icon">📥</span> Exportações
+      </div>
+      <div class="nav-item" onclick="showPage('searches',this)">
+        <span class="nav-icon">📋</span> Pesquisas Salvas
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Sistema</div>
+      <div class="nav-item" onclick="showPage('admin',this)">
+        <span class="nav-icon">⚙️</span> Administração
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">JC</div>
+      <div class="user-info">
+        <div class="user-name">João Carlos</div>
+        <div class="user-plan">
+          <span class="plan-dot"></span> Plano Pro • 847 créditos
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title">Dashboard</div>
+    <div class="topbar-credits">⚡ 847 créditos</div>
+    <button class="btn btn-ghost btn-sm">🌙</button>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══════════ DASHBOARD ═══════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="section-title">Visão Geral</div>
+      <div class="section-sub">Bem-vindo de volta, João! Aqui está o resumo da sua conta.</div>
+
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon">👥</div>
+          <div class="stat-label">Total de Leads</div>
+          <div class="stat-value">1.247</div>
+          <div class="stat-sub">↑ +87 esta semana</div>
+        </div>
+        <div class="stat-card cyan">
+          <div class="stat-icon">🔍</div>
+          <div class="stat-label">Pesquisas</div>
+          <div class="stat-value">342</div>
+          <div class="stat-sub">↑ +23 este mês</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">📥</div>
+          <div class="stat-label">Exportações</div>
+          <div class="stat-value">58</div>
+          <div class="stat-sub">↑ +5 hoje</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-label">Créditos</div>
+          <div class="stat-value">847</div>
+          <div class="stat-sub" style="color:var(--amber)">● Plano Pro ativo</div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="card">
+          <div class="card-header">
+            <span>📊</span>
+            <span class="card-title">Leads por Estado</span>
+          </div>
+          <div class="card-body">
+            <canvas id="chart-estados" height="200"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span>🥧</span>
+            <span class="card-title">Leads por Segmento (CNAE)</span>
+          </div>
+          <div class="card-body">
+            <canvas id="chart-cnae" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span>⏱️</span>
+          <span class="card-title">Leads Recentes</span>
+          <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="showPage('leads', document.querySelector('[onclick*=leads]'))">Ver todos →</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Empresa</th>
+                <th>CNPJ</th>
+                <th>Cidade/UF</th>
+                <th>CNAE</th>
+                <th>Status</th>
+                <th>Adicionado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="td-company">TECH SOLUÇÕES LTDA</div></td>
+                <td><div class="td-cnpj">12.345.678/0001-90</div></td>
+                <td>São Paulo / SP</td>
+                <td><span class="badge badge-blue">TI</span></td>
+                <td><span class="badge badge-green">● ATIVA</span></td>
+                <td style="color:var(--muted)">há 2min</td>
+              </tr>
+              <tr>
+                <td><div class="td-company">DISTRIBUIDORA NORTE COM.</div></td>
+                <td><div class="td-cnpj">98.765.432/0001-11</div></td>
+                <td>Manaus / AM</td>
+                <td><span class="badge badge-amber">Comércio</span></td>
+                <td><span class="badge badge-green">● ATIVA</span></td>
+                <td style="color:var(--muted)">há 15min</td>
+              </tr>
+              <tr>
+                <td><div class="td-company">CONSTRUTORA ALVES FILHO</div></td>
+                <td><div class="td-cnpj">55.123.456/0001-77</div></td>
+                <td>Curitiba / PR</td>
+                <td><span class="badge badge-purple">Construção</span></td>
+                <td><span class="badge badge-green">● ATIVA</span></td>
+                <td style="color:var(--muted)">há 1h</td>
+              </tr>
+              <tr>
+                <td><div class="td-company">FARMÁCIA SAÚDE TOTAL ME</div></td>
+                <td><div class="td-cnpj">33.987.654/0001-22</div></td>
+                <td>Salvador / BA</td>
+                <td><span class="badge badge-blue">Saúde</span></td>
+                <td><span class="badge badge-red">● INATIVA</span></td>
+                <td style="color:var(--muted)">há 2h</td>
+              </tr>
+              <tr>
+                <td><div class="td-company">RESTAURANTE BOM SABOR</div></td>
+                <td><div class="td-cnpj">77.456.123/0001-55</div></td>
+                <td>Rio de Janeiro / RJ</td>
+                <td><span class="badge badge-amber">Alimentação</span></td>
+                <td><span class="badge badge-green">● ATIVA</span></td>
+                <td style="color:var(--muted)">há 3h</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ SEARCH ═══════════ -->
+    <div class="page" id="page-search">
+      <div class="section-title">Extração de Leads</div>
+      <div class="section-sub">Pesquise empresas brasileiras com filtros avançados</div>
+
+      <div class="search-bar">
+        <input type="text" class="search-input" id="search-input" placeholder="🔍  Palavra-chave, razão social, segmento..." value="tecnologia">
+        <button class="btn btn-ghost btn-sm" onclick="toggleFilters()">⚙️ Filtros</button>
+        <button class="btn btn-primary" onclick="doSearch()">🚀 Pesquisar</button>
+      </div>
+
+      <div class="filters-grid" id="filters-panel">
+        <div class="filter-group">
+          <label>Estado</label>
+          <select><option value="">Todos</option><option selected>SP</option><option>RJ</option><option>MG</option><option>RS</option><option>PR</option><option>BA</option><option>SC</option></select>
+        </div>
+        <div class="filter-group">
+          <label>Cidade</label>
+          <input type="text" placeholder="Ex: São Paulo">
+        </div>
+        <div class="filter-group">
+          <label>CNAE</label>
+          <input type="text" placeholder="Ex: 6201500">
+        </div>
+        <div class="filter-group">
+          <label>Porte</label>
+          <select><option value="">Todos</option><option>ME</option><option>EPP</option><option>MEI</option><option>DEMAIS</option></select>
+        </div>
+        <div class="filter-group">
+          <label>Capital Mín. (R$)</label>
+          <input type="number" placeholder="0">
+        </div>
+        <div class="filter-group">
+          <label>Capital Máx. (R$)</label>
+          <input type="number" placeholder="Sem limite">
+        </div>
+        <div class="filter-group">
+          <label>📅 Abertura — De</label>
+          <input type="date" id="dt-inicio" value="2025-01-01" oninput="validateDates()">
+        </div>
+        <div class="filter-group">
+          <label>📅 Abertura — Até</label>
+          <input type="date" id="dt-fim" value="2025-01-10" oninput="validateDates()">
+          <div id="date-feedback" style="font-size:11px;margin-top:4px;color:var(--green)">✓ 9 dias no período</div>
+        </div>
+        <div class="filter-group" style="display:flex;align-items:flex-end;gap:16px;padding-bottom:2px">
+          <div class="toggle" onclick="this.querySelector('.toggle-track').classList.toggle('on')">
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+            <span style="font-size:12px;color:var(--muted)">Somente MEI</span>
+          </div>
+          <div class="toggle" onclick="this.querySelector('.toggle-track').classList.toggle('on')">
+            <div class="toggle-track on"><div class="toggle-thumb"></div></div>
+            <span style="font-size:12px;color:var(--muted)">Somente Ativas</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-header" id="results-header" style="display:none">
+        <div class="results-count"><strong id="results-count">0</strong> empresas encontradas</div>
+        <div style="display:flex;gap:8px">
+          <span id="sel-count" style="color:var(--accent2);font-size:12px;align-self:center"></span>
+          <button class="btn btn-ghost btn-sm" onclick="saveSelected()">💾 Salvar Selecionados</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportResults('xlsx')">📊 Exportar XLSX</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportResults('csv')">📄 Exportar CSV</button>
+        </div>
+      </div>
+
+      <div id="search-results"></div>
+
+      <div class="pagination" id="pagination" style="display:none">
+        <div class="page-btn">‹</div>
+        <div class="page-btn active">1</div>
+        <div class="page-btn">2</div>
+        <div class="page-btn">3</div>
+        <div class="page-btn">...</div>
+        <div class="page-btn">48</div>
+        <div class="page-btn">›</div>
+      </div>
+    </div>
+
+    <!-- ═══════════ CNPJ ═══════════ -->
+    <div class="page" id="page-cnpj">
+      <div class="section-title">Consulta de CNPJ</div>
+      <div class="section-sub">Dados completos de qualquer empresa brasileira</div>
+
+      <div class="search-bar">
+        <input type="text" class="search-input" id="cnpj-input" placeholder="Digite o CNPJ (ex: 00.000.000/0001-00)" maxlength="18" oninput="maskCNPJ(this)" value="12.345.678/0001-90">
+        <button class="btn btn-primary" onclick="consultarCNPJ()">🔍 Consultar</button>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-top:-8px;margin-bottom:16px;padding:0 2px">
+        💡 Consome 1 crédito por consulta. Dados em cache por 24h.
+      </p>
+
+      <div id="cnpj-result" style="display:none">
+        <div class="cnpj-header">
+          <div>
+            <div class="cnpj-main-name">TECH SOLUÇÕES DIGITAIS LTDA</div>
+            <div class="cnpj-fantasy">Tech Solutions</div>
+            <div class="cnpj-num">12.345.678/0001-90</div>
+          </div>
+          <div style="text-align:right;display:flex;flex-direction:column;gap:6px">
+            <span class="badge badge-green" style="font-size:13px;padding:5px 12px">✓ ATIVA</span>
+            <span class="badge badge-blue">LTDA</span>
+            <span class="badge badge-purple">Porte: EPP</span>
+          </div>
+        </div>
+
+        <div class="cnpj-result-grid">
+          <div class="card">
+            <div class="card-header"><span>ℹ️</span><span class="card-title">Informações Gerais</span></div>
+            <div class="card-body">
+              <div class="info-row"><span class="info-label">Natureza Jurídica</span><span class="info-val">Sociedade Empresária Limitada</span></div>
+              <div class="info-row"><span class="info-label">Capital Social</span><span class="info-val" style="color:var(--green)">R$ 250.000,00</span></div>
+              <div class="info-row"><span class="info-label">Data de Abertura</span><span class="info-val">15/03/2018</span></div>
+              <div class="info-row"><span class="info-label">CNAE Principal</span><span class="info-val">6201-5/00 — Desenvolvimento de Programas</span></div>
+              <div class="info-row"><span class="info-label">Situação</span><span class="info-val"><span class="badge badge-green">● ATIVA</span></span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span>📍</span><span class="card-title">Endereço</span></div>
+            <div class="card-body">
+              <div class="info-row"><span class="info-label">Logradouro</span><span class="info-val">Av. Paulista, 1000 — Sala 42</span></div>
+              <div class="info-row"><span class="info-label">Bairro</span><span class="info-val">Bela Vista</span></div>
+              <div class="info-row"><span class="info-label">Município/UF</span><span class="info-val">São Paulo — SP</span></div>
+              <div class="info-row"><span class="info-label">CEP</span><span class="info-val">01310-100</span></div>
+              <div class="info-row"><span class="info-label">Coordenadas</span><span class="info-val" style="font-family:var(--font-mono);font-size:11px;color:var(--muted)">-23.5614, -46.6560</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span>📞</span><span class="card-title">Contato</span></div>
+            <div class="card-body">
+              <div class="info-row"><span class="info-label">Telefone</span><span class="info-val">(11) 3456-7890</span></div>
+              <div class="info-row"><span class="info-label">Email</span><span class="info-val" style="color:var(--accent2)">contato@techsol.com.br</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span>👥</span><span class="card-title">Sócios (2)</span></div>
+            <div class="card-body">
+              <div class="info-row" style="gap:10px">
+                <div class="avatar" style="width:30px;height:30px;font-size:12px;flex-shrink:0">M</div>
+                <div><div style="font-weight:600;font-size:13px">MARCOS ANDRADE SILVA</div><div style="font-size:11px;color:var(--muted)">Sócio-Administrador — desde 15/03/2018</div></div>
+              </div>
+              <div class="info-row" style="gap:10px">
+                <div class="avatar" style="width:30px;height:30px;font-size:12px;flex-shrink:0;background:linear-gradient(135deg,#0891b2,#06b6d4)">A</div>
+                <div><div style="font-weight:600;font-size:13px">ANA PAULA FERREIRA</div><div style="font-size:11px;color:var(--muted)">Sócia — desde 10/07/2020</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ LEADS ═══════════ -->
+    <div class="page" id="page-leads">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <div class="section-title">Meus Leads</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost btn-sm" onclick="exportResults('xlsx')">📊 Exportar XLSX</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportResults('csv')">📄 Exportar CSV</button>
+        </div>
+      </div>
+      <div class="section-sub">1.247 leads salvos no total</div>
+
+      <div class="leads-toolbar">
+        <input type="text" placeholder="🔍  Buscar por nome, CNPJ, email...">
+        <select style="width:100px"><option>Todos UF</option><option>SP</option><option>RJ</option><option>MG</option></select>
+        <select style="width:130px"><option>Todas situações</option><option>ATIVA</option><option>INATIVA</option></select>
+        <select style="width:130px"><option>Todas as listas</option><option>Prospecção</option><option>Quentes</option></select>
+        <button class="btn btn-ghost btn-sm" onclick="toggleFavorites(this)">⭐ Favoritos</button>
+      </div>
+
+      <!-- Lead rows -->
+      <div id="leads-list">
+        <div class="lead-card selected" onclick="toggleLeadSel(this)">
+          <input type="checkbox" checked>
+          <div>
+            <div class="lead-name">TECH SOLUÇÕES DIGITAIS LTDA</div>
+            <div class="lead-cnpj">12.345.678/0001-90</div>
+            <div class="lead-meta">
+              <span>📍 São Paulo / SP</span>
+              <span>📞 (11) 3456-7890</span>
+              <span>✉️ contato@techsol.com.br</span>
+              <span>🏢 Desenvolvimento de Software</span>
+            </div>
+            <div style="margin-top:6px;display:flex;gap:5px">
+              <span class="badge badge-blue" style="font-size:10px">TI</span>
+              <span class="badge badge-purple" style="font-size:10px">Quente</span>
+            </div>
+          </div>
+          <div class="lead-actions">
+            <span class="badge badge-green">● ATIVA</span>
+            <button class="btn btn-ghost btn-sm" style="padding:4px 8px" onclick="event.stopPropagation();toggleFav(this)">⭐</button>
+            <button class="btn btn-danger btn-sm" style="padding:4px 8px" onclick="event.stopPropagation()">🗑</button>
+          </div>
+        </div>
+
+        <div class="lead-card" onclick="toggleLeadSel(this)">
+          <input type="checkbox">
+          <div>
+            <div class="lead-name">DISTRIBUIDORA NORTE COMÉRCIO ME</div>
+            <div class="lead-cnpj">98.765.432/0001-11</div>
+            <div class="lead-meta">
+              <span>📍 Manaus / AM</span>
+              <span>📞 (92) 3322-1100</span>
+              <span>🏢 Comércio Atacadista</span>
+            </div>
+          </div>
+          <div class="lead-actions">
+            <span class="badge badge-green">● ATIVA</span>
+            <button class="btn btn-ghost btn-sm" style="padding:4px 8px">☆</button>
+            <button class="btn btn-danger btn-sm" style="padding:4px 8px">🗑</button>
+          </div>
+        </div>
+
+        <div class="lead-card" onclick="toggleLeadSel(this)">
+          <input type="checkbox">
+          <div>
+            <div class="lead-name">CONSTRUTORA ALVES FILHO ENGENHARIA</div>
+            <div class="lead-cnpj">55.123.456/0001-77</div>
+            <div class="lead-meta">
+              <span>📍 Curitiba / PR</span>
+              <span>📞 (41) 3300-4455</span>
+              <span>✉️ obras@alvesfilho.com.br</span>
+              <span>🏢 Construção Civil</span>
+            </div>
+            <div style="margin-top:6px;display:flex;gap:5px">
+              <span class="badge badge-amber" style="font-size:10px">Seguimento</span>
+            </div>
+          </div>
+          <div class="lead-actions">
+            <span class="badge badge-green">● ATIVA</span>
+            <button class="btn btn-ghost btn-sm" style="padding:4px 8px">⭐</button>
+            <button class="btn btn-danger btn-sm" style="padding:4px 8px">🗑</button>
+          </div>
+        </div>
+
+        <div class="lead-card" onclick="toggleLeadSel(this)">
+          <input type="checkbox">
+          <div>
+            <div class="lead-name">FARMÁCIA SAÚDE TOTAL ME</div>
+            <div class="lead-cnpj">33.987.654/0001-22</div>
+            <div class="lead-meta">
+              <span>📍 Salvador / BA</span>
+              <span>📞 (71) 3344-5566</span>
+              <span>🏢 Comércio Farmacêutico</span>
+            </div>
+          </div>
+          <div class="lead-actions">
+            <span class="badge badge-red">● INATIVA</span>
+            <button class="btn btn-ghost btn-sm" style="padding:4px 8px">☆</button>
+            <button class="btn btn-danger btn-sm" style="padding:4px 8px">🗑</button>
+          </div>
+        </div>
+
+        <div class="lead-card" onclick="toggleLeadSel(this)">
+          <input type="checkbox">
+          <div>
+            <div class="lead-name">RESTAURANTE BOM SABOR LTDA</div>
+            <div class="lead-cnpj">77.456.123/0001-55</div>
+            <div class="lead-meta">
+              <span>📍 Rio de Janeiro / RJ</span>
+              <span>📞 (21) 3677-8899</span>
+              <span>✉️ contato@bomsabor.com.br</span>
+              <span>🏢 Alimentação e Restaurantes</span>
+            </div>
+          </div>
+          <div class="lead-actions">
+            <span class="badge badge-green">● ATIVA</span>
+            <button class="btn btn-ghost btn-sm" style="padding:4px 8px">☆</button>
+            <button class="btn btn-danger btn-sm" style="padding:4px 8px">🗑</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pagination">
+        <div class="page-btn">‹</div>
+        <div class="page-btn active">1</div>
+        <div class="page-btn">2</div>
+        <div class="page-btn">3</div>
+        <div class="page-btn">...</div>
+        <div class="page-btn">63</div>
+        <div class="page-btn">›</div>
+      </div>
+    </div>
+
+    <!-- ═══════════ EXPORTS ═══════════ -->
+    <div class="page" id="page-exports">
+      <div class="section-title">Exportações</div>
+      <div class="section-sub">Exporte seus leads em CSV ou XLSX com formatação profissional</div>
+
+      <div class="export-options">
+        <div class="export-card active" onclick="selectExport(this,'xlsx')">
+          <div class="export-icon">📊</div>
+          <div class="export-title">Excel (XLSX)</div>
+          <div class="export-desc">Planilha formatada com cabeçalhos, cores e filtros automáticos</div>
+        </div>
+        <div class="export-card" onclick="selectExport(this,'csv')">
+          <div class="export-icon">📄</div>
+          <div class="export-title">CSV</div>
+          <div class="export-desc">Formato universal, compatível com qualquer sistema</div>
+        </div>
+        <div class="export-card" onclick="selectExport(this,'filtered')">
+          <div class="export-icon">🎯</div>
+          <div class="export-title">Filtrados</div>
+          <div class="export-desc">Exportar apenas os leads que correspondem aos filtros ativos</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header"><span>⚙️</span><span class="card-title">Configurar Exportação</span></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+            <div class="filter-group">
+              <label>Nome do Arquivo</label>
+              <input type="text" placeholder="leads-sp-tecnologia" value="leads-export-2025" style="width:100%">
+            </div>
+            <div class="filter-group">
+              <label>Exportar</label>
+              <select style="width:100%">
+                <option>Todos os leads (1.247)</option>
+                <option>Somente selecionados</option>
+                <option>Somente favoritos</option>
+                <option>Por lista</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <button class="btn btn-primary" onclick="startExport()">📥 Iniciar Exportação</button>
+            <span style="font-size:12px;color:var(--muted)">Estimado: 1.247 linhas • ~340 KB</span>
+          </div>
+          <div id="export-progress" style="display:none;margin-top:14px">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:5px">Exportando... <span id="export-pct">0%</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span>📋</span><span class="card-title">Histórico de Exportações</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Nome</th><th>Formato</th><th>Linhas</th><th>Status</th><th>Data</th><th>Ação</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:600">leads-sp-tecnologia</td>
+                <td><span class="badge badge-blue">XLSX</span></td>
+                <td>483</td>
+                <td><span class="badge badge-green">✓ Concluído</span></td>
+                <td style="color:var(--muted)">há 2 dias</td>
+                <td><button class="btn btn-ghost btn-sm">⬇️ Baixar</button></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600">clientes-rj-2025</td>
+                <td><span class="badge badge-amber">CSV</span></td>
+                <td>247</td>
+                <td><span class="badge badge-green">✓ Concluído</span></td>
+                <td style="color:var(--muted)">há 5 dias</td>
+                <td><button class="btn btn-ghost btn-sm">⬇️ Baixar</button></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600">leads-construcao-pr</td>
+                <td><span class="badge badge-blue">XLSX</span></td>
+                <td>112</td>
+                <td><span class="badge badge-green">✓ Concluído</span></td>
+                <td style="color:var(--muted)">há 1 sem.</td>
+                <td><button class="btn btn-ghost btn-sm">⬇️ Baixar</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ SAVED SEARCHES ═══════════ -->
+    <div class="page" id="page-searches">
+      <div class="section-title">Pesquisas Salvas</div>
+      <div class="section-sub">Reutilize e duplique suas pesquisas anteriores</div>
+
+      <div style="display:grid;gap:12px">
+        <div class="card" style="transition:all 0.2s" onmouseover="this.style.borderColor='var(--border2)'" onmouseout="this.style.borderColor='var(--border)'">
+          <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <div>
+              <div style="font-weight:700;font-size:14px;margin-bottom:3px">Empresas de TI em São Paulo</div>
+              <div style="font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap">
+                <span>📍 SP</span><span>🏢 CNAE 6201</span><span>📊 EPP + ME</span><span>✅ Somente ativas</span>
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">Realizada há 2 dias • <strong style="color:var(--text)">1.247 resultados</strong></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0">
+              <button class="btn btn-primary btn-sm" onclick="showPage('search',document.querySelector('[onclick*=search]'))">▶ Executar</button>
+              <button class="btn btn-ghost btn-sm">📋 Duplicar</button>
+              <button class="btn btn-danger btn-sm">🗑</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" onmouseover="this.style.borderColor='var(--border2)'" onmouseout="this.style.borderColor='var(--border)'">
+          <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <div>
+              <div style="font-weight:700;font-size:14px;margin-bottom:3px">Construtoras no Sul do Brasil</div>
+              <div style="font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap">
+                <span>📍 PR, SC, RS</span><span>🏢 CNAE 4110</span><span>💰 Capital &gt; R$ 100k</span>
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">Realizada há 5 dias • <strong style="color:var(--text)">384 resultados</strong></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0">
+              <button class="btn btn-primary btn-sm">▶ Executar</button>
+              <button class="btn btn-ghost btn-sm">📋 Duplicar</button>
+              <button class="btn btn-danger btn-sm">🗑</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" onmouseover="this.style.borderColor='var(--border2)'" onmouseout="this.style.borderColor='var(--border)'">
+          <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <div>
+              <div style="font-weight:700;font-size:14px;margin-bottom:3px">Farmácias MEI em Bahia</div>
+              <div style="font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap">
+                <span>📍 BA</span><span>🏢 CNAE 4771</span><span>🎯 Somente MEI</span>
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">Realizada há 1 semana • <strong style="color:var(--text)">97 resultados</strong></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0">
+              <button class="btn btn-primary btn-sm">▶ Executar</button>
+              <button class="btn btn-ghost btn-sm">📋 Duplicar</button>
+              <button class="btn btn-danger btn-sm">🗑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ADMIN ═══════════ -->
+    <div class="page" id="page-admin">
+      <div class="section-title">Painel Administrativo</div>
+      <div class="section-sub">Gestão de usuários, créditos e sistema</div>
+
+      <div class="admin-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon">👤</div>
+          <div class="stat-label">Total de Usuários</div>
+          <div class="stat-value">1.089</div>
+          <div class="stat-sub">↑ +34 este mês</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">💳</div>
+          <div class="stat-label">Créditos Emitidos</div>
+          <div class="stat-value">284k</div>
+          <div class="stat-sub">↑ +12k este mês</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">📊</div>
+          <div class="stat-label">Consultas Totais</div>
+          <div class="stat-value">47.3k</div>
+          <div class="stat-sub">↑ +2.1k hoje</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header"><span>👥</span><span class="card-title">Gerenciar Usuários</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Usuário</th><th>Email</th><th>Plano</th><th>Créditos</th><th>Leads</th><th>Ação</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:600">João Carlos</td>
+                <td style="color:var(--muted)">joao@empresa.com</td>
+                <td><span class="badge badge-purple">Pro</span></td>
+                <td>847</td>
+                <td>1.247</td>
+                <td style="display:flex;gap:6px;padding:10px 14px">
+                  <button class="btn btn-ghost btn-sm" onclick="showNotification('✅ Créditos adicionados!')">+ Créditos</button>
+                  <button class="btn btn-ghost btn-sm">Editar</button>
+                </td>
+              </tr>
+              <tr>
+                <td style="font-weight:600">Maria Santos</td>
+                <td style="color:var(--muted)">maria@negocio.com</td>
+                <td><span class="badge badge-blue">Starter</span></td>
+                <td>320</td>
+                <td>455</td>
+                <td style="display:flex;gap:6px;padding:10px 14px">
+                  <button class="btn btn-ghost btn-sm">+ Créditos</button>
+                  <button class="btn btn-ghost btn-sm">Editar</button>
+                </td>
+              </tr>
+              <tr>
+                <td style="font-weight:600">Carlos Mendes</td>
+                <td style="color:var(--muted)">cmendes@corp.com.br</td>
+                <td><span class="badge badge-amber">Enterprise</span></td>
+                <td>5.000</td>
+                <td>8.432</td>
+                <td style="display:flex;gap:6px;padding:10px 14px">
+                  <button class="btn btn-ghost btn-sm">+ Créditos</button>
+                  <button class="btn btn-ghost btn-sm">Editar</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span>📋</span><span class="card-title">Logs do Sistema</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Ação</th><th>Usuário</th><th>Recurso</th><th>IP</th><th>Data</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="badge badge-blue">CNPJ_CONSULTA</span></td><td>João Carlos</td><td>12.345.678/0001-90</td><td style="font-family:var(--font-mono);font-size:11px;color:var(--muted)">192.168.1.10</td><td style="color:var(--muted)">há 2min</td></tr>
+              <tr><td><span class="badge badge-purple">SEARCH</span></td><td>Maria Santos</td><td>leads</td><td style="font-family:var(--font-mono);font-size:11px;color:var(--muted)">10.0.0.55</td><td style="color:var(--muted)">há 5min</td></tr>
+              <tr><td><span class="badge badge-green">EXPORT</span></td><td>Carlos Mendes</td><td>leads (XLSX)</td><td style="font-family:var(--font-mono);font-size:11px;color:var(--muted)">172.16.0.2</td><td style="color:var(--muted)">há 12min</td></tr>
+              <tr><td><span class="badge badge-amber">LOGIN</span></td><td>João Carlos</td><td>auth</td><td style="font-family:var(--font-mono);font-size:11px;color:var(--muted)">192.168.1.10</td><td style="color:var(--muted)">há 1h</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- Notification Toast -->
+<div class="notification" id="notification">
+  <span id="notification-text">✅ Operação realizada com sucesso!</span>
+</div>
+
+<!-- Export Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">📥 Exportação Concluída!</div>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:16px">
+      Sua planilha foi gerada com sucesso e está pronta para download.
+    </p>
+    <div style="background:rgba(16,217,138,0.05);border:1px solid rgba(16,217,138,0.2);border-radius:8px;padding:14px;margin-bottom:16px">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Arquivo gerado:</div>
+      <div style="font-weight:700;color:var(--green)">📊 leads-export-2025.xlsx</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">1.247 linhas • 342 KB</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="closeModal();showNotification('📊 Download iniciado!')">⬇️ Baixar Agora</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── NAVIGATION ──
+function showPage(id, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  const titles = {
+    dashboard: 'Dashboard', search: 'Extração de Leads', cnpj: 'Consultar CNPJ',
+    leads: 'Meus Leads', exports: 'Exportações', searches: 'Pesquisas Salvas', admin: 'Administração'
+  };
+  document.getElementById('page-title').textContent = titles[id] || id;
+
+  // Auto show CNPJ result
+  if (id === 'cnpj') setTimeout(() => { document.getElementById('cnpj-result').style.display = 'block'; }, 200);
+}
+
+// ── CHARTS ──
+window.addEventListener('load', () => {
+  const colors = ['#3d7eff','#00d4ff','#7c3aed','#10d98a','#f59e0b','#ff4d6a','#06b6d4','#8b5cf6'];
+
+  new Chart(document.getElementById('chart-estados'), {
+    type: 'bar',
+    data: {
+      labels: ['SP','RJ','MG','RS','PR','BA','SC','GO'],
+      datasets: [{
+        data: [487,203,156,98,87,74,62,48],
+        backgroundColor: colors,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(99,150,255,0.07)' }, ticks: { color: '#6b7fa3', font: { family: 'DM Sans' } } },
+        y: { grid: { color: 'rgba(99,150,255,0.07)' }, ticks: { color: '#6b7fa3', font: { family: 'DM Sans' } } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chart-cnae'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Tecnologia','Comércio','Construção','Saúde','Alimentação','Outros'],
+      datasets: [{
+        data: [31, 24, 18, 12, 9, 6],
+        backgroundColor: colors,
+        borderWidth: 0,
+        hoverOffset: 6,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      cutout: '65%',
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: { color: '#6b7fa3', font: { family: 'DM Sans', size: 11 }, boxWidth: 10, padding: 12 }
+        }
+      }
+    }
+  });
+});
+
+// ── SEARCH ──
+const mockLeads = [
+  { name: 'DIGITALIZA SISTEMAS LTDA', cnpj: '11.222.333/0001-44', city: 'São Paulo / SP', phone: '(11) 9988-7766', email: 'contato@digitaliza.com', cnae: 'Desenvolvimento de Software', status: 'ATIVA' },
+  { name: 'INNOVA TECH ME', cnpj: '44.555.666/0001-77', city: 'Campinas / SP', phone: '(19) 3344-5566', email: 'contato@innova.com', cnae: 'Consultoria em TI', status: 'ATIVA' },
+  { name: 'CLOUD SOLUTIONS EPP', cnpj: '22.333.444/0001-55', city: 'São Paulo / SP', phone: '(11) 4455-6677', email: null, cnae: 'Computação em Nuvem', status: 'ATIVA' },
+  { name: 'DATASMART ANALYTICS LTDA', cnpj: '88.999.111/0001-33', city: 'São Paulo / SP', phone: '(11) 3322-4411', email: 'data@datasmart.com.br', cnae: 'Análise de Dados', status: 'ATIVA' },
+  { name: 'BYTECODE SISTEMAS ME', cnpj: '55.777.888/0001-99', city: 'São Bernardo / SP', phone: null, email: 'oi@bytecode.dev', cnae: 'Desenvolvimento Web', status: 'INATIVA' },
+  { name: 'NEXUS DIGITAL LTDA', cnpj: '33.444.555/0001-11', city: 'Guarulhos / SP', phone: '(11) 2233-4455', email: 'nexus@nexusdigital.com', cnae: 'Marketing Digital', status: 'ATIVA' },
+];
+
+let selected = new Set();
+
+function doSearch() {
+  const input = document.getElementById('search-input').value;
+  const header = document.getElementById('results-header');
+  const resultsDiv = document.getElementById('search-results');
+  const pagination = document.getElementById('pagination');
+  const count = document.getElementById('results-count');
+
+  resultsDiv.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted)">🔄 Buscando...</div>';
+  header.style.display = 'none';
+  pagination.style.display = 'none';
+
+  setTimeout(() => {
+    const total = Math.floor(Math.random() * 40000) + 5000;
+    count.textContent = total.toLocaleString('pt-BR');
+    header.style.display = 'flex';
+    pagination.style.display = 'flex';
+    selected.clear();
+    updateSelCount();
+
+    resultsDiv.innerHTML = mockLeads.map((l, i) => `
+      <div class="lead-card ${selected.has(i) ? 'selected' : ''}" onclick="toggleSearchSel(this,${i})" data-idx="${i}">
+        <input type="checkbox" ${selected.has(i) ? 'checked' : ''} onclick="event.stopPropagation();toggleSearchSel(this.closest('.lead-card'),${i})">
+        <div>
+          <div class="lead-name">${l.name}</div>
+          <div class="lead-cnpj">${l.cnpj}</div>
+          <div class="lead-meta">
+            ${l.city ? `<span>📍 ${l.city}</span>` : ''}
+            ${l.phone ? `<span>📞 ${l.phone}</span>` : ''}
+            ${l.email ? `<span>✉️ ${l.email}</span>` : ''}
+            <span>🏢 ${l.cnae}</span>
+          </div>
+        </div>
+        <div class="lead-actions">
+          <span class="badge ${l.status === 'ATIVA' ? 'badge-green' : 'badge-red'}">● ${l.status}</span>
+        </div>
+      </div>
+    `).join('');
+
+    showNotification('🔍 ' + total.toLocaleString('pt-BR') + ' empresas encontradas!');
+  }, 700);
+}
+
+function toggleSearchSel(card, idx) {
+  if (selected.has(idx)) { selected.delete(idx); card.classList.remove('selected'); }
+  else { selected.add(idx); card.classList.add('selected'); }
+  card.querySelector('input[type=checkbox]').checked = selected.has(idx);
+  updateSelCount();
+}
+function updateSelCount() {
+  const el = document.getElementById('sel-count');
+  if (el) el.textContent = selected.size > 0 ? selected.size + ' selecionados' : '';
+}
+function toggleFilters() {
+  const p = document.getElementById('filters-panel');
+  p.style.display = p.style.display === 'none' ? 'grid' : 'none';
+}
+
+function saveSelected() {
+  showNotification('💾 ' + (selected.size || mockLeads.length) + ' leads salvos com sucesso!');
+}
+
+function exportResults(format) {
+  setTimeout(() => {
+    document.getElementById('modal-overlay').classList.add('open');
+  }, 300);
+  showNotification('⚙️ Gerando arquivo ' + format.toUpperCase() + '...');
+}
+
+// ── CNPJ ──
+function maskCNPJ(input) {
+  let v = input.value.replace(/\D/g,'').slice(0,14);
+  v = v.replace(/(\d{2})(\d)/,'$1.$2');
+  v = v.replace(/(\d{3})(\d)/,'$1.$2');
+  v = v.replace(/(\d{3})(\d)/,'$1/$2');
+  v = v.replace(/(\d{4})(\d)/,'$1-$2');
+  input.value = v;
+}
+function consultarCNPJ() {
+  const r = document.getElementById('cnpj-result');
+  r.style.display = 'none';
+  setTimeout(() => { r.style.display = 'block'; showNotification('✅ CNPJ consultado! 1 crédito consumido.'); }, 600);
+}
+
+// ── LEADS ──
+function toggleLeadSel(card) {
+  card.classList.toggle('selected');
+  const cb = card.querySelector('input[type=checkbox]');
+  if (cb) cb.checked = card.classList.contains('selected');
+}
+function toggleFav(btn) {
+  btn.textContent = btn.textContent === '⭐' ? '☆' : '⭐';
+  showNotification(btn.textContent === '⭐' ? '⭐ Adicionado aos favoritos!' : 'Removido dos favoritos');
+}
+function toggleFavorites(btn) {
+  btn.classList.toggle('btn-primary');
+  btn.classList.toggle('btn-ghost');
+}
+
+// ── EXPORTS ──
+function selectExport(card, type) {
+  document.querySelectorAll('.export-card').forEach(c => c.classList.remove('active'));
+  card.classList.add('active');
+}
+function startExport() {
+  const prog = document.getElementById('export-progress');
+  const fill = document.getElementById('progress-fill');
+  const pct = document.getElementById('export-pct');
+  prog.style.display = 'block';
+  let p = 0;
+  const iv = setInterval(() => {
+    p += Math.random() * 18;
+    if (p >= 100) { p = 100; clearInterval(iv); setTimeout(() => { prog.style.display='none'; document.getElementById('modal-overlay').classList.add('open'); }, 400); }
+    fill.style.width = p + '%';
+    pct.textContent = Math.floor(p) + '%';
+  }, 120);
+}
+
+// ── MODAL ──
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+// ── NOTIFICATION ──
+function showNotification(msg) {
+  const n = document.getElementById('notification');
+  const t = document.getElementById('notification-text');
+  t.textContent = msg;
+  n.classList.add('show');
+  clearTimeout(n._t);
+  n._t = setTimeout(() => n.classList.remove('show'), 2800);
+}
+
+// ── DATE RANGE VALIDATION ──
+function validateDates() {
+  const inicio = document.getElementById('dt-inicio');
+  const fim = document.getElementById('dt-fim');
+  const feedback = document.getElementById('date-feedback');
+  if (!inicio || !fim || !feedback) return;
+
+  const di = inicio.value;
+  const df = fim.value;
+
+  if (!di || !df) {
+    feedback.textContent = '';
+    return;
+  }
+
+  if (df < di) {
+    feedback.style.color = 'var(--red)';
+    feedback.textContent = '⚠️ Data final não pode ser anterior à inicial';
+    fim.style.borderColor = 'var(--red)';
+  } else {
+    const days = Math.round((new Date(df) - new Date(di)) / 86400000);
+    feedback.style.color = 'var(--green)';
+    fim.style.borderColor = '';
+    if (days === 0) {
+      feedback.textContent = '✓ Mesmo dia — apenas ' + formatDate(di);
+    } else if (days === 1) {
+      feedback.textContent = '✓ 1 dia no período';
+    } else {
+      feedback.textContent = '✓ ' + days + ' dias no período (' + formatDate(di) + ' → ' + formatDate(df) + ')';
+    }
+  }
+}
+
+function formatDate(iso) {
+  const [y,m,d] = iso.split('-');
+  return d + '/' + m + '/' + y;
+}
+
+// Auto render charts and init
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('cnpj-result').style.display = 'block';
+});
+</script>
+</body>
+</html>
